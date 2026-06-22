@@ -1,0 +1,47 @@
+name: Vulnerability Triage
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install semgrep requests python-dotenv openai
+
+      - name: Run Semgrep and triage (using OpenAI)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AI_PROVIDER: "openai"
+        run: |
+          python triage_engine.py | tee output.txt
+
+      - name: Post comment with findings
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let output = fs.readFileSync('output.txt', 'utf8');
+            let findings = '';
+            try {
+              findings = fs.readFileSync('prioritized_findings.json', 'utf8');
+            } catch (e) {
+              findings = 'No findings JSON generated.';
+            }
+            const comment = `## 🔍 Triage Results\n\n\`\`\`\n${output.substring(0, 60000)}\n\`\`\`\n\n<details><summary>📄 Raw JSON</summary>\n\n\`\`\`json\n${findings.substring(0, 60000)}\n\`\`\`\n</details>`;
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });

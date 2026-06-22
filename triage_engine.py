@@ -10,7 +10,7 @@ TARGET_CODEBASE = "./vulnerable_app"
 BUSINESS_CONTEXT_FILE = "business_context.json"
 OUTPUT_REPORT = "prioritized_findings.json"
 
-AI_PROVIDER = "ollama"
+AI_PROVIDER = os.getenv("AI_PROVIDER", "ollama")
 OLLAMA_MODEL = "llama3.1:8b"
 OPENAI_MODEL = "gpt-4"
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
