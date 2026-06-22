@@ -1,0 +1,1 @@
+{"crown_jewels": ["payment", "user_credentials"], "critical_modules": ["auth/login", "admin_panel"], "deprioritized_areas": ["static/css"]}
